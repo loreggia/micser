@@ -46,7 +46,12 @@ internal sealed class ShellApp : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        _lifetime = (IClassicDesktopStyleApplicationLifetime)ApplicationLifetime!;
+        if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime lifetime)
+        {
+            throw new InvalidOperationException("The shell needs a desktop application lifetime.");
+        }
+
+        _lifetime = lifetime;
         _lifetime.Exit += (_, _) => Dispose();
         Dispatcher.UIThread.UnhandledException += OnUnhandledException;
 
