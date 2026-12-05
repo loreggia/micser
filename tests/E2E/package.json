@@ -8,7 +8,7 @@
   },
   "devDependencies": {
     "@micser/web-sdk": "*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "vite": "^8.4.1"
   }
 }
