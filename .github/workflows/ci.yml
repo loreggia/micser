@@ -136,6 +136,11 @@ jobs:
           node-version-file: package.json
           cache: npm
 
+      # no packages nested in a workspace's node_modules (needs no install)
+      - name: Check the lockfile
+        if: runner.os == 'Linux'
+        run: npm run check:lockfile
+
       - name: Install
         uses: ./.github/actions/npm-install
 

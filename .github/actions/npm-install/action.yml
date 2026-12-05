@@ -1,7 +1,8 @@
 name: Install npm packages
 description: >-
   Installs the npm version pinned in package.json (volta.npm), then restores node_modules from the cache and links the
-  workspaces, or runs "npm run setup:ci" and caches node_modules. The workspace links (node_modules/@micser) aren't
+  workspaces, or runs "npm run setup:ci" and caches node_modules. Only the root node_modules is cached: the lockfile
+  has no packages under the workspaces (scripts/check-lockfile.mts). The workspace links (node_modules/@micser) aren't
   cached: tar would store them as copies of the sources.
 
 runs:
@@ -24,7 +25,14 @@ runs:
     - name: Link the workspaces
       if: steps.cache.outputs.cache-hit == 'true'
       shell: pwsh
-      run: npm install --offline --no-audit --no-fund
+      # falls back to a clean install if the cache lacks a package (the npm cache from setup-node only holds tarballs
+      # when its key matched)
+      run: |
+        npm install --offline --no-audit --no-fund
+        if ($LASTEXITCODE -ne 0) {
+          "::warning::The cached node_modules is incomplete; running npm ci"
+          npm run setup:ci
+        }
 
     - name: Install
       if: steps.cache.outputs.cache-hit != 'true'
