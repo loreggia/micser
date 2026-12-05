@@ -8,6 +8,13 @@
       "args": ["scripts/repair-line-endings.mts", "${staged}"]
     },
     {
+      "name": "lockfile",
+      "group": "pre-commit",
+      "command": "node",
+      "args": ["scripts/check-lockfile.mts"],
+      "include": ["package-lock.json"]
+    },
+    {
       "name": "eslint",
       "group": "pre-commit",
       "command": "npx",
