@@ -33,10 +33,6 @@ import type {
 
 import { engineFetch } from '../../engineFetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -101,9 +97,10 @@ export const getSubgraphTemplates = async ( options?: Parameters<typeof engineFe
 
 
 export const getGetSubgraphTemplatesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/subgraph-templates`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSubgraphTemplates>>, unknown>;
     }
 
 
@@ -122,7 +119,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubgraphTemplates>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubgraphTemplates>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSubgraphTemplates>>, TError> }
 }
 
 export type GetSubgraphTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof getSubgraphTemplates>>>
@@ -138,7 +135,7 @@ export function useGetSubgraphTemplates<TData = Awaited<ReturnType<typeof getSub
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSubgraphTemplates>>, TError> }
 export function useGetSubgraphTemplates<TData = Awaited<ReturnType<typeof getSubgraphTemplates>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubgraphTemplates>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -148,19 +145,19 @@ export function useGetSubgraphTemplates<TData = Awaited<ReturnType<typeof getSub
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSubgraphTemplates>>, TError> }
 export function useGetSubgraphTemplates<TData = Awaited<ReturnType<typeof getSubgraphTemplates>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubgraphTemplates>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSubgraphTemplates>>, TError> }
 export function useGetSubgraphTemplates<TData = Awaited<ReturnType<typeof getSubgraphTemplates>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubgraphTemplates>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSubgraphTemplates>>, TError> } {
 
   const queryOptions = getGetSubgraphTemplatesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSubgraphTemplates>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

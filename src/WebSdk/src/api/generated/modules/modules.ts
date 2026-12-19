@@ -32,10 +32,6 @@ import type {
 
 import { engineFetch } from '../../engineFetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -100,9 +96,10 @@ export const getModuleTypes = async ( options?: Parameters<typeof engineFetch>[1
 
 
 export const getGetModuleTypesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/module-types`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getModuleTypes>>, unknown>;
     }
 
 
@@ -121,7 +118,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModuleTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModuleTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModuleTypes>>, TError> }
 }
 
 export type GetModuleTypesQueryResult = NonNullable<Awaited<ReturnType<typeof getModuleTypes>>>
@@ -137,7 +134,7 @@ export function useGetModuleTypes<TData = Awaited<ReturnType<typeof getModuleTyp
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModuleTypes>>, TError> }
 export function useGetModuleTypes<TData = Awaited<ReturnType<typeof getModuleTypes>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModuleTypes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -147,19 +144,19 @@ export function useGetModuleTypes<TData = Awaited<ReturnType<typeof getModuleTyp
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModuleTypes>>, TError> }
 export function useGetModuleTypes<TData = Awaited<ReturnType<typeof getModuleTypes>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModuleTypes>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModuleTypes>>, TError> }
 export function useGetModuleTypes<TData = Awaited<ReturnType<typeof getModuleTypes>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModuleTypes>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModuleTypes>>, TError> } {
 
   const queryOptions = getGetModuleTypesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModuleTypes>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -196,9 +193,10 @@ export const getPortLayouts = async ( options?: Parameters<typeof engineFetch>[1
 
 
 export const getGetPortLayoutsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/port-layouts`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPortLayouts>>, unknown>;
     }
 
 
@@ -217,7 +215,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPortLayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPortLayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPortLayouts>>, TError> }
 }
 
 export type GetPortLayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof getPortLayouts>>>
@@ -234,7 +232,7 @@ export function useGetPortLayouts<TData = Awaited<ReturnType<typeof getPortLayou
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPortLayouts>>, TError> }
 /** The channel layouts of all modules' ports in the last processed block; changes are pushed as PortLayoutsChanged. */
 export function useGetPortLayouts<TData = Awaited<ReturnType<typeof getPortLayouts>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPortLayouts>>, TError, TData>> & Pick<
@@ -245,21 +243,21 @@ export function useGetPortLayouts<TData = Awaited<ReturnType<typeof getPortLayou
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPortLayouts>>, TError> }
 /** The channel layouts of all modules' ports in the last processed block; changes are pushed as PortLayoutsChanged. */
 export function useGetPortLayouts<TData = Awaited<ReturnType<typeof getPortLayouts>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPortLayouts>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPortLayouts>>, TError> }
 /** The channel layouts of all modules' ports in the last processed block; changes are pushed as PortLayoutsChanged. */
 export function useGetPortLayouts<TData = Awaited<ReturnType<typeof getPortLayouts>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPortLayouts>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPortLayouts>>, TError> } {
 
   const queryOptions = getGetPortLayoutsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPortLayouts>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -293,9 +291,10 @@ export const getModules = async ( options?: Parameters<typeof engineFetch>[1]): 
 
 
 export const getGetModulesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/modules`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getModules>>, unknown>;
     }
 
 
@@ -314,7 +313,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModules>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModules>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModules>>, TError> }
 }
 
 export type GetModulesQueryResult = NonNullable<Awaited<ReturnType<typeof getModules>>>
@@ -330,7 +329,7 @@ export function useGetModules<TData = Awaited<ReturnType<typeof getModules>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModules>>, TError> }
 export function useGetModules<TData = Awaited<ReturnType<typeof getModules>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModules>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -340,19 +339,19 @@ export function useGetModules<TData = Awaited<ReturnType<typeof getModules>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModules>>, TError> }
 export function useGetModules<TData = Awaited<ReturnType<typeof getModules>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModules>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModules>>, TError> }
 export function useGetModules<TData = Awaited<ReturnType<typeof getModules>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModules>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModules>>, TError> } {
 
   const queryOptions = getGetModulesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModules>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -453,9 +452,10 @@ export const getModule = async (id: string, options?: Parameters<typeof engineFe
 
 
 export const getGetModuleQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/modules/${id}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getModule>>, void>;
     }
 
 
@@ -474,7 +474,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModule>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModule>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModule>>, TError> }
 }
 
 export type GetModuleQueryResult = NonNullable<Awaited<ReturnType<typeof getModule>>>
@@ -490,7 +490,7 @@ export function useGetModule<TData = Awaited<ReturnType<typeof getModule>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModule>>, TError> }
 export function useGetModule<TData = Awaited<ReturnType<typeof getModule>>, TError = void>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModule>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -500,19 +500,19 @@ export function useGetModule<TData = Awaited<ReturnType<typeof getModule>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModule>>, TError> }
 export function useGetModule<TData = Awaited<ReturnType<typeof getModule>>, TError = void>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModule>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModule>>, TError> }
 export function useGetModule<TData = Awaited<ReturnType<typeof getModule>>, TError = void>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModule>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModule>>, TError> } {
 
   const queryOptions = getGetModuleQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModule>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
