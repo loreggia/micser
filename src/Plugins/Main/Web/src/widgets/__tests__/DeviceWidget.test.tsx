@@ -28,7 +28,12 @@ const devices = [device("mic-10", "Mic 10"), device("mic-2", "Mic 2"), device("o
 async function renderDevice(state: Partial<DeviceInputState>, showStreamStatistics = false) {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(getGetDevicesQueryKey({ direction: "Input", includeInactive: true }), devices);
-  queryClient.setQueryData(getGetPreferencesQueryKey(), { showStreamStatistics, snapToGrid: true });
+  queryClient.setQueryData(getGetPreferencesQueryKey(), {
+    showStreamStatistics,
+    snapToGrid: true,
+    showChannelsByDefault: false,
+    showHelp: false,
+  });
 
   const connection = new EngineConnection(queryClient);
   const dataListeners: ((data: unknown) => void)[] = [];
