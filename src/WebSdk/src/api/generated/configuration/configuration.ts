@@ -32,10 +32,6 @@ import type {
 
 import { engineFetch } from '../../engineFetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -83,9 +79,10 @@ export const exportConfiguration = async ( options?: Parameters<typeof engineFet
 
 
 export const getExportConfigurationQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/configuration`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof exportConfiguration>>, unknown>;
     }
 
 
@@ -104,7 +101,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportConfiguration>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportConfiguration>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConfiguration>>, TError> }
 }
 
 export type ExportConfigurationQueryResult = NonNullable<Awaited<ReturnType<typeof exportConfiguration>>>
@@ -121,7 +118,7 @@ export function useExportConfiguration<TData = Awaited<ReturnType<typeof exportC
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConfiguration>>, TError> }
 /** The configuration as the engine saves it: modules, connections, subgraphs, the user's templates, settings and preferences. */
 export function useExportConfiguration<TData = Awaited<ReturnType<typeof exportConfiguration>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportConfiguration>>, TError, TData>> & Pick<
@@ -132,21 +129,21 @@ export function useExportConfiguration<TData = Awaited<ReturnType<typeof exportC
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConfiguration>>, TError> }
 /** The configuration as the engine saves it: modules, connections, subgraphs, the user's templates, settings and preferences. */
 export function useExportConfiguration<TData = Awaited<ReturnType<typeof exportConfiguration>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportConfiguration>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConfiguration>>, TError> }
 /** The configuration as the engine saves it: modules, connections, subgraphs, the user's templates, settings and preferences. */
 export function useExportConfiguration<TData = Awaited<ReturnType<typeof exportConfiguration>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportConfiguration>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConfiguration>>, TError> } {
 
   const queryOptions = getExportConfigurationQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConfiguration>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

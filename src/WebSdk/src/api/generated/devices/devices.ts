@@ -26,10 +26,6 @@ import type {
 
 import { engineFetch } from '../../engineFetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -81,9 +77,10 @@ export const getDevices = async (params?: GetDevicesParams, options?: Parameters
 
 
 export const getGetDevicesQueryKey = (params?: GetDevicesParams,) => {
-    return [
+    const queryKey = [
     `/api/devices`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getDevices>>, unknown>;
     }
 
 
@@ -102,7 +99,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDevices>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDevices>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDevices>>, TError> }
 }
 
 export type GetDevicesQueryResult = NonNullable<Awaited<ReturnType<typeof getDevices>>>
@@ -118,7 +115,7 @@ export function useGetDevices<TData = Awaited<ReturnType<typeof getDevices>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDevices>>, TError> }
 export function useGetDevices<TData = Awaited<ReturnType<typeof getDevices>>, TError = unknown>(
  params?: GetDevicesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDevices>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -128,19 +125,19 @@ export function useGetDevices<TData = Awaited<ReturnType<typeof getDevices>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDevices>>, TError> }
 export function useGetDevices<TData = Awaited<ReturnType<typeof getDevices>>, TError = unknown>(
  params?: GetDevicesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDevices>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDevices>>, TError> }
 export function useGetDevices<TData = Awaited<ReturnType<typeof getDevices>>, TError = unknown>(
  params?: GetDevicesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDevices>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDevices>>, TError> } {
 
   const queryOptions = getGetDevicesQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDevices>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

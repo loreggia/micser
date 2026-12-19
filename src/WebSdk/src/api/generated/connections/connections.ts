@@ -30,10 +30,6 @@ import type {
 
 import { engineFetch } from '../../engineFetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -98,9 +94,10 @@ export const getConnections = async ( options?: Parameters<typeof engineFetch>[1
 
 
 export const getGetConnectionsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/connections`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getConnections>>, unknown>;
     }
 
 
@@ -119,7 +116,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConnections>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConnections>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnections>>, TError> }
 }
 
 export type GetConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof getConnections>>>
@@ -135,7 +132,7 @@ export function useGetConnections<TData = Awaited<ReturnType<typeof getConnectio
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnections>>, TError> }
 export function useGetConnections<TData = Awaited<ReturnType<typeof getConnections>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnections>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -145,19 +142,19 @@ export function useGetConnections<TData = Awaited<ReturnType<typeof getConnectio
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnections>>, TError> }
 export function useGetConnections<TData = Awaited<ReturnType<typeof getConnections>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnections>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnections>>, TError> }
 export function useGetConnections<TData = Awaited<ReturnType<typeof getConnections>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnections>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnections>>, TError> } {
 
   const queryOptions = getGetConnectionsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnections>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

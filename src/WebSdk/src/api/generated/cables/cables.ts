@@ -30,10 +30,6 @@ import type {
 
 import { engineFetch } from '../../engineFetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -101,9 +97,10 @@ export const getCables = async ( options?: Parameters<typeof engineFetch>[1]): P
 
 
 export const getGetCablesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/cables`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCables>>, unknown>;
     }
 
 
@@ -122,7 +119,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCables>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCables>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCables>>, TError> }
 }
 
 export type GetCablesQueryResult = NonNullable<Awaited<ReturnType<typeof getCables>>>
@@ -139,7 +136,7 @@ export function useGetCables<TData = Awaited<ReturnType<typeof getCables>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCables>>, TError> }
 /** The virtual audio cables the engine creates, and whether it creates them on this platform. */
 export function useGetCables<TData = Awaited<ReturnType<typeof getCables>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCables>>, TError, TData>> & Pick<
@@ -150,21 +147,21 @@ export function useGetCables<TData = Awaited<ReturnType<typeof getCables>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCables>>, TError> }
 /** The virtual audio cables the engine creates, and whether it creates them on this platform. */
 export function useGetCables<TData = Awaited<ReturnType<typeof getCables>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCables>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCables>>, TError> }
 /** The virtual audio cables the engine creates, and whether it creates them on this platform. */
 export function useGetCables<TData = Awaited<ReturnType<typeof getCables>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCables>>, TError, TData>>, request?: SecondParameter<typeof engineFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCables>>, TError> } {
 
   const queryOptions = getGetCablesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCables>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
