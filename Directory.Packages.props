@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup Label="AppHost">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
@@ -43,6 +44,9 @@
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />
-    <PackageVersion Include="TUnit" Version="1.95.6" />
+    <PackageVersion Include="TUnit" Version="1.95.10" />
+  </ItemGroup>
+  <ItemGroup Label="Vulnerability Pins">
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
