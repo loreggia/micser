@@ -36,7 +36,7 @@
     <PackageVersion Include="Avalonia.Controls.WebView" Version="12.1.2" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
-    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <PackageVersion Include="Velopack" Version="1.2.161" />
   </ItemGroup>
   <ItemGroup Label="Tests">
@@ -44,7 +44,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />
-    <PackageVersion Include="TUnit" Version="1.95.10" />
+    <PackageVersion Include="TUnit" Version="1.96.0" />
   </ItemGroup>
   <ItemGroup Label="Vulnerability Pins">
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
