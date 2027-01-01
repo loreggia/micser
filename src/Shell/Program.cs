@@ -62,6 +62,18 @@ internal static class Program
                 .UsePlatformDetect()
                 // the window class of the menu entry (AppImageMenuEntry) and of Velopack's AppImage
                 .With(new X11PlatformOptions { WmClass = "Micser" })
+                // not WinUIComposition, Avalonia's default: when dwm.exe restarts, its render loop uses a full core and the tray menu
+                // stays invisible
+                .With(
+                    new Win32PlatformOptions
+                    {
+                        CompositionMode =
+                        [
+                            Win32CompositionMode.DirectComposition,
+                            Win32CompositionMode.RedirectionSurface,
+                        ],
+                    }
+                )
                 .LogToTrace()
                 .StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
         }
