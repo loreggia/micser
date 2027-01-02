@@ -419,17 +419,14 @@ internal sealed unsafe class PipeWireBackend : IAudioBackend, PipeWireBackend.IC
     [UnmanagedCallersOnly]
     private static void OnCoreDone(nint data, uint id, int seq)
     {
-        Guard<PipeWireBackend>(
-            data,
-            backend =>
+        Guard<PipeWireBackend>(data, backend =>
+        {
+            if (id == IdCore && seq == backend._syncSeq)
             {
-                if (id == IdCore && seq == backend._syncSeq)
-                {
-                    backend._syncDone = true;
-                    ThreadLoopSignal(backend._loop, false);
-                }
+                backend._syncDone = true;
+                ThreadLoopSignal(backend._loop, false);
             }
-        );
+        });
     }
 
     [UnmanagedCallersOnly]

@@ -76,8 +76,7 @@ public sealed class AudioHost : IDisposable
     public ModuleDto AddModule(CreateModuleRequest request)
     {
         ThrowIfInvalid(StateValidator.Validate(request));
-        var definition =
-            _catalog.TryGetDefinition(request.Type)
+        var definition = _catalog.TryGetDefinition(request.Type)
             ?? throw EngineRequestException.Invalid($"Unknown module type '{request.Type}'.");
 
         lock (_lock)
@@ -1365,13 +1364,11 @@ public sealed class AudioHost : IDisposable
             throw EngineRequestException.Invalid("Source or target module not found.");
         }
 
-        var sourcePort =
-            source.Module.Outputs.FirstOrDefault(p => p.Name == dto.SourcePort)
+        var sourcePort = source.Module.Outputs.FirstOrDefault(p => p.Name == dto.SourcePort)
             ?? throw EngineRequestException.Invalid(
                 $"Module type '{source.Definition.Type}' has no output '{dto.SourcePort}'."
             );
-        var targetPort =
-            target.Module.Inputs.FirstOrDefault(p => p.Name == dto.TargetPort)
+        var targetPort = target.Module.Inputs.FirstOrDefault(p => p.Name == dto.TargetPort)
             ?? throw EngineRequestException.Invalid(
                 $"Module type '{target.Definition.Type}' has no input '{dto.TargetPort}'."
             );

@@ -61,8 +61,7 @@ internal sealed class ShellApp : Application
         ApplyWebColorScheme();
         _language = new ShellLanguage(ShellLanguage.DefaultPath);
         _http = new HttpClient();
-        var enginePath =
-            _options.EnginePath
+        var enginePath = _options.EnginePath
             ?? Path.Combine(
                 AppContext.BaseDirectory,
                 OperatingSystem.IsWindows() ? "Micser.Engine.exe" : "Micser.Engine"

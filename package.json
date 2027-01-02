@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "check:lockfile": "node scripts/check-lockfile.mts",
     "fix-line-endings": "node scripts/repair-line-endings.mts",
-    "check-updates": "npm-check-updates --upgrade --interactive --workspaces --root --cooldown 3d --peer"
+    "npm-updates": "npm-check-updates --upgrade --interactive --workspaces --root --cooldown 3d --peer",
+    "nuget-updates": "dotnet outdated --upgrade:prompt --older-than 3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -78,15 +78,12 @@ internal sealed class EngineFactory : WebApplicationFactory<Program>
     public HubConnection CreateHubConnection()
     {
         return new HubConnectionBuilder()
-            .WithUrl(
-                new Uri(Server.BaseAddress, "/hubs/engine"),
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => Server.CreateHandler();
-                    options.Transports = HttpTransportType.LongPolling;
-                    options.AccessTokenProvider = () => Task.FromResult<string?>(Token);
-                }
-            )
+            .WithUrl(new Uri(Server.BaseAddress, "/hubs/engine"), options =>
+            {
+                options.HttpMessageHandlerFactory = _ => Server.CreateHandler();
+                options.Transports = HttpTransportType.LongPolling;
+                options.AccessTokenProvider = () => Task.FromResult<string?>(Token);
+            })
             .AddJsonProtocol(options =>
                 EngineJson.Configure(options.PayloadSerializerOptions, Services.GetRequiredService<ModuleCatalog>())
             )
@@ -125,17 +122,14 @@ internal static class HubClientExtensions
     {
         var result = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         IDisposable? subscription = null;
-        subscription = connection.On<T>(
-            method,
-            value =>
+        subscription = connection.On<T>(method, value =>
+        {
+            if (predicate?.Invoke(value) ?? true)
             {
-                if (predicate?.Invoke(value) ?? true)
-                {
-                    result.TrySetResult(value);
-                    subscription?.Dispose();
-                }
+                result.TrySetResult(value);
+                subscription?.Dispose();
             }
-        );
+        });
 
         return result.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }

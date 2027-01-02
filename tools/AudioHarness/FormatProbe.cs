@@ -391,13 +391,8 @@ internal static class FormatProbe
 
             using (captureClient)
             {
-                var captured = Stream(
-                    renderClient,
-                    renderFormat,
-                    captureClient,
-                    captureFormat,
-                    (frame, _) =>
-                        ToneAmplitude * Math.Sin(2 * Math.PI * ToneFrequency * frame / renderFormat.SampleRate)
+                var captured = Stream(renderClient, renderFormat, captureClient, captureFormat, (frame, _) =>
+                    ToneAmplitude * Math.Sin(2 * Math.PI * ToneFrequency * frame / renderFormat.SampleRate)
                 )[0];
                 var skip = captureFormat.SampleRate / 2;
                 if (captured.Count <= skip)

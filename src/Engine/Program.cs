@@ -23,8 +23,8 @@ if (Environment.GetEnvironmentVariable("LOCALAPPDATA") == null)
 
 var builder = WebApplication.CreateBuilder(args);
 
-var engineOptions =
-    builder.Configuration.GetSection(EngineOptions.SectionName).Get<EngineOptions>() ?? new EngineOptions();
+var engineOptions = builder.Configuration.GetSection(EngineOptions.SectionName).Get<EngineOptions>()
+    ?? new EngineOptions();
 
 // the build-time OpenAPI generator starts the host (without a server) while an engine may be running
 var isGeneratingDocument = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";

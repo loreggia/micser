@@ -40,34 +40,31 @@ public static class StateValidator
     /// </summary>
     private static (PropertyInfo Property, ValidationAttribute[] Attributes)[] GetParameterAttributes(Type type)
     {
-        return ParameterAttributes.GetOrAdd(
-            type,
-            static type =>
-            {
-                var properties = type.GetProperties().ToDictionary(p => p.Name, StringComparer.Ordinal);
-                var constructor = type.GetConstructors()
-                    .Where(c =>
-                        c.GetParameters() is { Length: > 0 } parameters
-                        && parameters.All(p => properties.ContainsKey(p.Name!))
-                    )
-                    .MaxBy(c => c.GetParameters().Length);
+        return ParameterAttributes.GetOrAdd(type, static type =>
+        {
+            var properties = type.GetProperties().ToDictionary(p => p.Name, StringComparer.Ordinal);
+            var constructor = type.GetConstructors()
+                .Where(c =>
+                    c.GetParameters() is { Length: > 0 } parameters
+                    && parameters.All(p => properties.ContainsKey(p.Name!))
+                )
+                .MaxBy(c => c.GetParameters().Length);
 
-                return constructor == null
-                    ? []
-                    :
-                    [
-                        .. constructor
-                            .GetParameters()
-                            .Select(p =>
-                                (
-                                    Property: properties[p.Name!],
-                                    Attributes: p.GetCustomAttributes<ValidationAttribute>().ToArray()
-                                )
+            return constructor == null
+                ? []
+                :
+                [
+                    .. constructor
+                        .GetParameters()
+                        .Select(p =>
+                            (
+                                Property: properties[p.Name!],
+                                Attributes: p.GetCustomAttributes<ValidationAttribute>().ToArray()
                             )
-                            .Where(p => p.Attributes.Length > 0),
-                    ];
-            }
-        );
+                        )
+                        .Where(p => p.Attributes.Length > 0),
+                ];
+        });
     }
 
     private static bool IsLeaf(Type type)

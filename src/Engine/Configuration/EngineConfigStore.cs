@@ -146,8 +146,7 @@ public sealed class EngineConfigStore : IDisposable
         ConfigurationFile file;
         try
         {
-            file =
-                JsonSerializer.Deserialize<ConfigurationFile>(stream, _json)
+            file = JsonSerializer.Deserialize<ConfigurationFile>(stream, _json)
                 ?? throw new JsonException("The file is empty.");
         }
         catch (NotSupportedException ex)

@@ -13,26 +13,20 @@ public class EngineHubTests
         using var client = factory.CreateAuthorizedClient();
         await using var hub = factory.CreateHubConnection();
         var events = new List<string>();
-        hub.On<ModuleDto>(
-            "ModuleChanged",
-            m =>
+        hub.On<ModuleDto>("ModuleChanged", m =>
+        {
+            lock (events)
             {
-                lock (events)
-                {
-                    events.Add($"module {m.Id}");
-                }
+                events.Add($"module {m.Id}");
             }
-        );
-        hub.On<ConnectionDto>(
-            "ConnectionAdded",
-            c =>
+        });
+        hub.On<ConnectionDto>("ConnectionAdded", c =>
+        {
+            lock (events)
             {
-                lock (events)
-                {
-                    events.Add($"connection {c.Id}");
-                }
+                events.Add($"connection {c.Id}");
             }
-        );
+        });
         var removed = hub.NextAsync<Guid>("ModuleRemoved");
         await hub.StartReceivingAsync();
 
@@ -67,9 +61,8 @@ public class EngineHubTests
         using var client = factory.CreateAuthorizedClient();
         var gain = await factory.AddModuleAsync(client, "Gain");
         await using var hub = factory.CreateHubConnection();
-        var pushed = hub.NextAsync<ModulePortLayoutsDto[]>(
-            "PortLayoutsChanged",
-            layouts => layouts.Any(l => l.ModuleId == gain.Id && l.Outputs["Output"].ChannelCount == 6)
+        var pushed = hub.NextAsync<ModulePortLayoutsDto[]>("PortLayoutsChanged", layouts =>
+            layouts.Any(l => l.ModuleId == gain.Id && l.Outputs["Output"].ChannelCount == 6)
         );
         await hub.StartReceivingAsync();
 
@@ -105,18 +98,16 @@ public class EngineHubTests
         using var client = factory.CreateAuthorizedClient();
         var gain = await factory.AddModuleAsync(client, "Gain");
         await using var hub = factory.CreateHubConnection();
-        var processed = hub.NextAsync<ModulePortLayoutsDto[]>(
-            "PortLayoutsChanged",
-            layouts => layouts.Any(l => l.ModuleId == gain.Id && l.Outputs["Output"].ChannelCount == 6)
+        var processed = hub.NextAsync<ModulePortLayoutsDto[]>("PortLayoutsChanged", layouts =>
+            layouts.Any(l => l.ModuleId == gain.Id && l.Outputs["Output"].ChannelCount == 6)
         );
         await hub.StartReceivingAsync();
         (
             await client.PutAsJsonAsync($"/api/modules/{gain.Id}", gain with { ChannelCount = 6 }, factory.Json)
         ).EnsureSuccessStatusCode();
         await processed;
-        var cleared = hub.NextAsync<ModulePortLayoutsDto[]>(
-            "PortLayoutsChanged",
-            layouts => layouts.Any(l => l.ModuleId == gain.Id && l.Outputs["Output"].ChannelCount == 0)
+        var cleared = hub.NextAsync<ModulePortLayoutsDto[]>("PortLayoutsChanged", layouts =>
+            layouts.Any(l => l.ModuleId == gain.Id && l.Outputs["Output"].ChannelCount == 0)
         );
 
         (await client.PostAsync("/api/engine/stop", null)).EnsureSuccessStatusCode();
@@ -137,16 +128,13 @@ public class EngineHubTests
         var spectrum = await factory.AddModuleAsync(client, "Spectrum");
         await using var hub = factory.CreateHubConnection();
         var data = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
-        hub.On<Guid, JsonElement>(
-            "ModuleData",
-            (id, value) =>
+        hub.On<Guid, JsonElement>("ModuleData", (id, value) =>
+        {
+            if (id == spectrum.Id)
             {
-                if (id == spectrum.Id)
-                {
-                    data.TrySetResult(value);
-                }
+                data.TrySetResult(value);
             }
-        );
+        });
         await hub.StartReceivingAsync();
 
         await hub.InvokeAsync("Subscribe", spectrum.Id);
