@@ -12,11 +12,13 @@ namespace Micser.Audio.Tests.Devices.PipeWire;
 /// <summary>
 /// A private PipeWire daemon with WirePlumber (on a private D-Bus session) for the test session, with virtual devices only: it has its
 /// own runtime, configuration and state folders and doesn't load any device monitor, so the session's audio and devices stay untouched.
-/// Needs <c>pipewire</c>, <c>wireplumber</c> 0.4 (Lua configuration) and <c>dbus-run-session</c>; <see cref="Unavailable"/> says why
-/// it didn't start otherwise.
+/// Needs <c>pipewire</c>, <c>wireplumber</c> (0.4 or 0.5) and <c>dbus-run-session</c>; <see cref="Unavailable"/> says why it didn't
+/// start otherwise. With the environment variable <see cref="RequiredVariable"/> set to 1 (as in CI), the tests fail then instead of
+/// being skipped.
 /// </summary>
 public sealed class PipeWireTestDaemon : IAsyncInitializer, IAsyncDisposable
 {
+    public const string RequiredVariable = "MICSER_REQUIRE_TEST_PIPEWIRE";
     public const string SinkName = "micser-test-sink";
     public const string SourceName = "micser-test-source";
     public const string SurroundName = "micser-test-surround";
@@ -64,6 +66,20 @@ public sealed class PipeWireTestDaemon : IAsyncInitializer, IAsyncDisposable
         load_script("sm-objects.lua")
         """;
 
+    // added to WirePlumber 0.5's wireplumber.conf: the main profile without the device monitors and the idle suspension
+    private const string WirePlumberProfile = """
+        wireplumber.profiles = {
+            main = {
+                hardware.audio = disabled
+                hardware.bluetooth = disabled
+                hardware.video-capture = disabled
+                hooks.node.suspend = disabled
+            }
+        }
+        """;
+
+    private const string WirePlumberSource = "/usr/share/wireplumber";
+
     private readonly List<Process> _processes = [];
     private string? _directory;
     private string? _pipeWireConfig;
@@ -90,45 +106,10 @@ public sealed class PipeWireTestDaemon : IAsyncInitializer, IAsyncDisposable
 
     public async Task InitializeAsync()
     {
-        if (!OperatingSystem.IsLinux())
+        Unavailable = OperatingSystem.IsLinux() ? await InitializeDaemonAsync() : "PipeWire runs on Linux only";
+        if (Unavailable != null && Environment.GetEnvironmentVariable(RequiredVariable) == "1")
         {
-            Unavailable = "PipeWire runs on Linux only";
-            return;
-        }
-
-        Unavailable = FindMissingRequirement();
-        if (Unavailable != null)
-        {
-            return;
-        }
-
-        // the socket path is limited to 108 bytes, so the folder can't be in a long temp path
-        var root = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 and < 60 } runtime
-            ? runtime
-            : "/tmp";
-        _directory = Path.Combine(root, $"micser-pw-test-{Environment.ProcessId}");
-        Directory.CreateDirectory(
-            _directory,
-            UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
-        );
-        _pipeWireConfig = Directory.CreateDirectory(Path.Combine(_directory, "pipewire")).FullName;
-        await File.WriteAllTextAsync(Path.Combine(_pipeWireConfig, "pipewire.conf"), PipeWireConfig);
-        foreach (var client in new[] { "client.conf", "client-rt.conf" })
-        {
-            File.Copy(Path.Combine("/usr/share/pipewire", client), Path.Combine(_pipeWireConfig, client));
-        }
-
-        _wirePlumberConfig = Path.Combine(_directory, "wireplumber");
-        CopyDirectory("/usr/share/wireplumber", _wirePlumberConfig);
-        await File.WriteAllTextAsync(
-            Path.Combine(_wirePlumberConfig, "main.lua.d", "90-enable-all.lua"),
-            WirePlumberMain
-        );
-        await File.WriteAllTextAsync(Path.Combine(_wirePlumberConfig, "bluetooth.lua.d", "90-enable-all.lua"), "");
-
-        if (!await StartAsync())
-        {
-            Unavailable = "the test PipeWire daemon didn't start";
+            throw new InvalidOperationException($"No test PipeWire, but {RequiredVariable} is set: {Unavailable}.");
         }
     }
 
@@ -215,9 +196,11 @@ public sealed class PipeWireTestDaemon : IAsyncInitializer, IAsyncDisposable
             }
         }
 
-        return Directory.Exists("/usr/share/wireplumber/main.lua.d")
+        return
+            Directory.Exists(Path.Combine(WirePlumberSource, "main.lua.d"))
+            || File.Exists(Path.Combine(WirePlumberSource, "wireplumber.conf"))
             ? null
-            : "the test daemon needs WirePlumber 0.4's Lua configuration";
+            : $"{WirePlumberSource} has no WirePlumber configuration";
     }
 
     private static async Task<string> RunAsync(string program, params string[] arguments)
@@ -231,6 +214,53 @@ public sealed class PipeWireTestDaemon : IAsyncInitializer, IAsyncDisposable
         var output = await process.StandardOutput.ReadToEndAsync();
         await process.WaitForExitAsync();
         return output;
+    }
+
+    /// <summary>
+    /// Writes the configuration and starts the daemons. Returns why that isn't possible, or null if they run.
+    /// </summary>
+    [SupportedOSPlatform("linux")]
+    private async Task<string?> InitializeDaemonAsync()
+    {
+        if (FindMissingRequirement() is { } missing)
+        {
+            return missing;
+        }
+
+        // the socket path is limited to 108 bytes, so the folder can't be in a long temp path
+        var root = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 and < 60 } runtime
+            ? runtime
+            : "/tmp";
+        _directory = Path.Combine(root, $"micser-pw-test-{Environment.ProcessId}");
+        Directory.CreateDirectory(
+            _directory,
+            UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+        );
+        _pipeWireConfig = Directory.CreateDirectory(Path.Combine(_directory, "pipewire")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(_pipeWireConfig, "pipewire.conf"), PipeWireConfig);
+        // newer versions have no client-rt.conf
+        foreach (var client in Directory.GetFiles("/usr/share/pipewire", "client*.conf"))
+        {
+            File.Copy(client, Path.Combine(_pipeWireConfig, Path.GetFileName(client)));
+        }
+
+        _wirePlumberConfig = Path.Combine(_directory, "wireplumber");
+        CopyDirectory(WirePlumberSource, _wirePlumberConfig);
+        if (Directory.Exists(Path.Combine(_wirePlumberConfig, "main.lua.d")))
+        {
+            await File.WriteAllTextAsync(
+                Path.Combine(_wirePlumberConfig, "main.lua.d", "90-enable-all.lua"),
+                WirePlumberMain
+            );
+            await File.WriteAllTextAsync(Path.Combine(_wirePlumberConfig, "bluetooth.lua.d", "90-enable-all.lua"), "");
+        }
+        else
+        {
+            var fragments = Directory.CreateDirectory(Path.Combine(_wirePlumberConfig, "wireplumber.conf.d")).FullName;
+            await File.WriteAllTextAsync(Path.Combine(fragments, "99-micser-test.conf"), WirePlumberProfile);
+        }
+
+        return await StartAsync() ? null : "the test PipeWire daemon didn't start";
     }
 
     private void Start(string program, params string[] arguments)
@@ -247,6 +277,7 @@ public sealed class PipeWireTestDaemon : IAsyncInitializer, IAsyncDisposable
                 ["XDG_STATE_HOME"] = Path.Combine(_directory!, "state"),
                 ["PIPEWIRE_CONFIG_DIR"] = _pipeWireConfig,
                 ["WIREPLUMBER_CONFIG_DIR"] = _wirePlumberConfig,
+                ["WIREPLUMBER_DATA_DIR"] = _wirePlumberConfig,
             },
         };
         var process = Process.Start(info)!;
