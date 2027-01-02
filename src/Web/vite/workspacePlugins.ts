@@ -41,13 +41,22 @@ export function findWorkspacePlugins(pluginsDirectory: string): WorkspacePlugin[
 /**
  * In development, serves the widget bundles of the repository's plugins from their source, so they get hot reloading and share the dev
  * server's modules. Other plugins' bundles come from the engine (see the proxy in vite.config.ts).
+ *
+ * The UI imports the bundles by URL, which Vite's dependency scan can't follow, so their entries are added to it. A dependency found only
+ * when a widget loads would make Vite bundle the dependencies again and reload the page.
  */
 export function workspacePluginsPlugin(pluginsDirectory: string): Plugin {
+  const plugins = findWorkspacePlugins(pluginsDirectory);
+
   return {
     name: "micser-workspace-plugins",
     apply: "serve",
+    config() {
+      const entries = plugins.map((plugin) => plugin.entry.replace(/\\/g, "/"));
+      // setting entries replaces the default, the HTML files
+      return { optimizeDeps: { entries: ["index.html", ...entries] } };
+    },
     configureServer(server) {
-      const plugins = findWorkspacePlugins(pluginsDirectory);
       server.middlewares.use((request, _, next) => {
         const path = request.url?.split("?")[0];
         const plugin = plugins.find((p) => p.url.toLowerCase() === path?.toLowerCase());
