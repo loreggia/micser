@@ -294,8 +294,7 @@ public class PipeWireBackendTests
     private AudioDeviceService CreateDevices()
     {
         Skip.When(_daemon.Unavailable != null, $"No test PipeWire: {_daemon.Unavailable}.");
-        var backend =
-            PipeWireBackend.TryCreate(NullLogger.Instance, _daemon.Socket)
+        var backend = PipeWireBackend.TryCreate(NullLogger.Instance, _daemon.Socket)
             ?? throw new InvalidOperationException("Could not connect to the test PipeWire.");
         return new AudioDeviceService(backend);
     }

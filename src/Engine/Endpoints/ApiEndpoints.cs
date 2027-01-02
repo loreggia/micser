@@ -68,10 +68,8 @@ public static class ApiEndpoints
         var configuration = api.MapGroup("/configuration").WithTags("Configuration");
 
         configuration
-            .MapGet(
-                "",
-                (AudioHost host, EngineConfigStore store) =>
-                    TypedResults.Bytes(store.Serialize(host.GetConfiguration()), "application/json")
+            .MapGet("", (AudioHost host, EngineConfigStore store) =>
+                TypedResults.Bytes(store.Serialize(host.GetConfiguration()), "application/json")
             )
             .WithName("ExportConfiguration")
             .WithDescription(
@@ -124,39 +122,32 @@ public static class ApiEndpoints
         connections.MapGet("", (AudioHost host) => TypedResults.Ok(host.GetConnections())).WithName("GetConnections");
 
         connections
-            .MapPost(
-                "",
-                (CreateConnectionRequest request, AudioHost host) =>
-                {
-                    var connection = host.Connect(request);
-                    return TypedResults.Created($"/api/connections/{connection.Id}", connection);
-                }
-            )
+            .MapPost("", (CreateConnectionRequest request, AudioHost host) =>
+            {
+                var connection = host.Connect(request);
+                return TypedResults.Created($"/api/connections/{connection.Id}", connection);
+            })
             .WithName("CreateConnection");
 
         connections
-            .MapDelete(
-                "/{id:guid}",
-                Results<NoContent, NotFound> (Guid id, AudioHost host) =>
-                    host.Disconnect(id) ? TypedResults.NoContent() : TypedResults.NotFound()
+            .MapDelete("/{id:guid}", Results<NoContent, NotFound> (Guid id, AudioHost host) =>
+                host.Disconnect(id) ? TypedResults.NoContent() : TypedResults.NotFound()
             )
             .WithName("DeleteConnection");
     }
 
     private static void MapDevices(RouteGroupBuilder api)
     {
-        api.MapGet(
-                "/devices",
-                (AudioDeviceService devices, DeviceDirection? direction, bool includeInactive = false) =>
-                    TypedResults.Ok(
-                        direction is { } d
-                            ? devices.GetDevices(d, includeInactive)
-                            :
-                            [
-                                .. devices.GetDevices(DeviceDirection.Input, includeInactive),
-                                .. devices.GetDevices(DeviceDirection.Output, includeInactive),
-                            ]
-                    )
+        api.MapGet("/devices", (AudioDeviceService devices, DeviceDirection? direction, bool includeInactive = false) =>
+                TypedResults.Ok(
+                    direction is { } d
+                        ? devices.GetDevices(d, includeInactive)
+                        :
+                        [
+                            .. devices.GetDevices(DeviceDirection.Input, includeInactive),
+                            .. devices.GetDevices(DeviceDirection.Output, includeInactive),
+                        ]
+                )
             )
             .WithName("GetDevices")
             .WithTags("Devices");
@@ -174,25 +165,21 @@ public static class ApiEndpoints
             .WithName("RestartAudio")
             .WithDescription("Rebuilds the audio graph, which reopens all device streams with fresh buffers.");
         engine
-            .MapPost(
-                "/shutdown",
-                (HttpContext context, IHostApplicationLifetime lifetime) =>
+            .MapPost("/shutdown", (HttpContext context, IHostApplicationLifetime lifetime) =>
+            {
+                // after the response: the shutdown stops the server and disposes the request's services
+                context.Response.OnCompleted(() =>
                 {
-                    // after the response: the shutdown stops the server and disposes the request's services
-                    context.Response.OnCompleted(() =>
-                    {
-                        lifetime.StopApplication();
-                        return Task.CompletedTask;
-                    });
-                    return TypedResults.Accepted((string?)null);
-                }
-            )
+                    lifetime.StopApplication();
+                    return Task.CompletedTask;
+                });
+                return TypedResults.Accepted((string?)null);
+            })
             .WithName("ShutdownEngine")
             .WithDescription("Stops the engine process gracefully; used by the shell's exit command.");
         engine
-            .MapPut(
-                "/settings",
-                (EngineSettingsDto settings, AudioHost host) => TypedResults.Ok(host.UpdateSettings(settings))
+            .MapPut("/settings", (EngineSettingsDto settings, AudioHost host) =>
+                TypedResults.Ok(host.UpdateSettings(settings))
             )
             .WithName("UpdateEngineSettings");
     }
@@ -209,36 +196,28 @@ public static class ApiEndpoints
         modules.MapGet("", (AudioHost host) => TypedResults.Ok(host.GetModules())).WithName("GetModules");
 
         modules
-            .MapGet(
-                "/{id:guid}",
-                Results<Ok<ModuleDto>, NotFound> (Guid id, AudioHost host) =>
-                    host.GetModule(id) is { } module ? TypedResults.Ok(module) : TypedResults.NotFound()
+            .MapGet("/{id:guid}", Results<Ok<ModuleDto>, NotFound> (Guid id, AudioHost host) =>
+                host.GetModule(id) is { } module ? TypedResults.Ok(module) : TypedResults.NotFound()
             )
             .WithName("GetModule");
 
         modules
-            .MapPost(
-                "",
-                (CreateModuleRequest request, AudioHost host) =>
-                {
-                    var module = host.AddModule(request);
-                    return TypedResults.Created($"/api/modules/{module.Id}", module);
-                }
-            )
+            .MapPost("", (CreateModuleRequest request, AudioHost host) =>
+            {
+                var module = host.AddModule(request);
+                return TypedResults.Created($"/api/modules/{module.Id}", module);
+            })
             .WithName("CreateModule");
 
         modules
-            .MapPut(
-                "/{id:guid}",
-                (Guid id, ModuleDto module, AudioHost host) => TypedResults.Ok(host.UpdateModule(id, module))
+            .MapPut("/{id:guid}", (Guid id, ModuleDto module, AudioHost host) =>
+                TypedResults.Ok(host.UpdateModule(id, module))
             )
             .WithName("UpdateModule");
 
         modules
-            .MapDelete(
-                "/{id:guid}",
-                Results<NoContent, NotFound> (Guid id, AudioHost host) =>
-                    host.RemoveModule(id) ? TypedResults.NoContent() : TypedResults.NotFound()
+            .MapDelete("/{id:guid}", Results<NoContent, NotFound> (Guid id, AudioHost host) =>
+                host.RemoveModule(id) ? TypedResults.NoContent() : TypedResults.NotFound()
             )
             .WithName("DeleteModule");
     }
@@ -258,16 +237,13 @@ public static class ApiEndpoints
 
         // the token protects the API, so there's no antiforgery token for the upload
         plugins
-            .MapPost(
-                "",
-                async (IFormFile package, PluginService service) =>
-                {
-                    await using var stream = new MemoryStream();
-                    await package.CopyToAsync(stream);
-                    stream.Position = 0;
-                    return TypedResults.Ok(service.Install(stream));
-                }
-            )
+            .MapPost("", async (IFormFile package, PluginService service) =>
+            {
+                await using var stream = new MemoryStream();
+                await package.CopyToAsync(stream);
+                stream.Position = 0;
+                return TypedResults.Ok(service.Install(stream));
+            })
             .WithName("InstallPlugin")
             .WithDescription(
                 "Stages a plugin package (a zip with plugin.json at its root) for installation when the engine restarts."
@@ -276,10 +252,8 @@ public static class ApiEndpoints
             .WithMetadata(new RequestSizeLimitAttribute(MaxPluginUploadBytes));
 
         plugins
-            .MapDelete(
-                "/{id}",
-                Results<NoContent, NotFound> (string id, PluginService service) =>
-                    service.Remove(id) ? TypedResults.NoContent() : TypedResults.NotFound()
+            .MapDelete("/{id}", Results<NoContent, NotFound> (string id, PluginService service) =>
+                service.Remove(id) ? TypedResults.NoContent() : TypedResults.NotFound()
             )
             .WithName("RemovePlugin")
             .WithDescription(
@@ -321,9 +295,8 @@ public static class ApiEndpoints
 
         preferences.MapGet("", (AudioHost host) => TypedResults.Ok(host.GetPreferences())).WithName("GetPreferences");
         preferences
-            .MapPut(
-                "",
-                (UiPreferencesDto preferences, AudioHost host) => TypedResults.Ok(host.UpdatePreferences(preferences))
+            .MapPut("", (UiPreferencesDto preferences, AudioHost host) =>
+                TypedResults.Ok(host.UpdatePreferences(preferences))
             )
             .WithName("UpdatePreferences");
     }
@@ -335,21 +308,17 @@ public static class ApiEndpoints
         subgraphs.MapGet("", (AudioHost host) => TypedResults.Ok(host.GetSubgraphs())).WithName("GetSubgraphs");
 
         subgraphs
-            .MapPost(
-                "",
-                (CreateSubgraphRequest request, AudioHost host) =>
-                {
-                    var subgraph = host.AddSubgraph(request);
-                    return TypedResults.Created($"/api/subgraphs/{subgraph.Id}", subgraph);
-                }
-            )
+            .MapPost("", (CreateSubgraphRequest request, AudioHost host) =>
+            {
+                var subgraph = host.AddSubgraph(request);
+                return TypedResults.Created($"/api/subgraphs/{subgraph.Id}", subgraph);
+            })
             .WithName("CreateSubgraph")
             .WithDescription("Creates a subgraph and moves the modules into it.");
 
         subgraphs
-            .MapPut(
-                "/{id:guid}",
-                (Guid id, SubgraphDto subgraph, AudioHost host) => TypedResults.Ok(host.UpdateSubgraph(id, subgraph))
+            .MapPut("/{id:guid}", (Guid id, SubgraphDto subgraph, AudioHost host) =>
+                TypedResults.Ok(host.UpdateSubgraph(id, subgraph))
             )
             .WithName("UpdateSubgraph");
 
@@ -365,9 +334,8 @@ public static class ApiEndpoints
             );
 
         subgraphs
-            .MapPost(
-                "/{id:guid}/update-from-template",
-                (Guid id, AudioHost host) => TypedResults.Ok(host.UpdateSubgraphFromTemplate(id))
+            .MapPost("/{id:guid}/update-from-template", (Guid id, AudioHost host) =>
+                TypedResults.Ok(host.UpdateSubgraphFromTemplate(id))
             )
             .WithName("UpdateSubgraphFromTemplate")
             .WithDescription("Makes the subgraph match its template's current revision.");
@@ -380,39 +348,31 @@ public static class ApiEndpoints
         templates.MapGet("", (AudioHost host) => TypedResults.Ok(host.GetTemplates())).WithName("GetSubgraphTemplates");
 
         templates
-            .MapPost(
-                "",
-                (SaveSubgraphTemplateRequest request, AudioHost host) => TypedResults.Ok(host.SaveTemplate(request))
+            .MapPost("", (SaveSubgraphTemplateRequest request, AudioHost host) =>
+                TypedResults.Ok(host.SaveTemplate(request))
             )
             .WithName("SaveSubgraphTemplate")
             .WithDescription("Saves a subgraph as a new template, or over the template with the given id.");
 
         templates
-            .MapPut(
-                "/{id:guid}/name",
-                (Guid id, RenameSubgraphTemplateRequest request, AudioHost host) =>
-                    TypedResults.Ok(host.RenameTemplate(id, request))
+            .MapPut("/{id:guid}/name", (Guid id, RenameSubgraphTemplateRequest request, AudioHost host) =>
+                TypedResults.Ok(host.RenameTemplate(id, request))
             )
             .WithName("RenameSubgraphTemplate");
 
         templates
-            .MapDelete(
-                "/{id:guid}",
-                Results<NoContent, NotFound> (Guid id, AudioHost host) =>
-                    host.RemoveTemplate(id) ? TypedResults.NoContent() : TypedResults.NotFound()
+            .MapDelete("/{id:guid}", Results<NoContent, NotFound> (Guid id, AudioHost host) =>
+                host.RemoveTemplate(id) ? TypedResults.NoContent() : TypedResults.NotFound()
             )
             .WithName("DeleteSubgraphTemplate")
             .WithDescription("Removes a template; the subgraphs created from it stay.");
 
         templates
-            .MapPost(
-                "/{id:guid}/instantiate",
-                (Guid id, InstantiateSubgraphTemplateRequest request, AudioHost host) =>
-                {
-                    var subgraph = host.InstantiateTemplate(id, request);
-                    return TypedResults.Created($"/api/subgraphs/{subgraph.Id}", subgraph);
-                }
-            )
+            .MapPost("/{id:guid}/instantiate", (Guid id, InstantiateSubgraphTemplateRequest request, AudioHost host) =>
+            {
+                var subgraph = host.InstantiateTemplate(id, request);
+                return TypedResults.Created($"/api/subgraphs/{subgraph.Id}", subgraph);
+            })
             .WithName("InstantiateSubgraphTemplate")
             .WithDescription("Creates a subgraph with the template's modules and connections.");
     }
