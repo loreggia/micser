@@ -8,6 +8,11 @@ Collect changes under "Unreleased". Before tagging vX.Y.Z, rename that heading t
 from that section, and the release workflow fails without it.
 -->
 
+## Unreleased
+
+- Windows: the tray menu no longer stays invisible, and Micser no longer keeps a processor core busy, after Windows' desktop window
+  manager (`dwm.exe`) has restarted.
+
 ## 0.22.1 - 2026-12-25
 
 - Package / security updates
