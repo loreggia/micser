@@ -1,0 +1,70 @@
+name: Install Playwright's system packages
+description: >-
+  Installs the Linux packages that Playwright's browsers need, like "playwright install-deps", but from cached .deb
+  files: the Ubuntu mirror is sometimes very slow (over 10 minutes for 140 MB). Needs the npm packages.
+
+inputs:
+  browsers:
+    description: The browsers, separated by spaces
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The files only fit the packages already on the image, so the key has the image's exact version. A new image (about
+    # weekly) also brings the current package versions.
+    - name: Get the cache key
+      id: key
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        version=$(node -p "require('playwright-core/package.json').version")
+        echo "key=playwright-deps-$ImageOS-$ImageVersion-$version-${BROWSERS// /-}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the packages
+      id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/playwright-deps/*.deb
+        key: ${{ steps.key.outputs.key }}
+
+    # Playwright runs "apt-get update" and "apt-get install"; the apt configuration makes it only download, so stopping it
+    # is safe. A slow connection stays slow, so the first attempts are cut off; the next one keeps the finished files.
+    # It runs as root because "timeout" couldn't stop the sudo that Playwright would start.
+    - name: Download the packages
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        mkdir -p ~/.cache/playwright-deps
+        cat > "$RUNNER_TEMP/apt-download.conf" <<CONF
+        Dir::Cache::archives "$HOME/.cache/playwright-deps";
+        APT::Get::Download-Only "true";
+        APT::Keep-Downloaded-Packages "true";
+        CONF
+
+        # arguments: the command that runs Playwright, e.g. timeout
+        download() {
+          sudo env APT_CONFIG="$RUNNER_TEMP/apt-download.conf" "$@" \
+            "$(command -v node)" node_modules/playwright-core/cli.js install-deps $BROWSERS
+        }
+
+        for attempt in 1 2; do
+          if download timeout --kill-after=10 120; then exit 0; fi
+          echo "::warning::Attempt $attempt to download the packages failed or took longer than 2 minutes"
+        done
+        download
+
+    # before the tests, so a failed test doesn't lose them
+    - name: Save the packages
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/playwright-deps/*.deb
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+
+    - name: Install the packages
+      shell: bash
+      run: sudo apt-get install -y --no-download --no-install-recommends ~/.cache/playwright-deps/*.deb

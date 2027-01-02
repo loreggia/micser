@@ -158,8 +158,14 @@ jobs:
           # browsers built for one image (e.g. ubuntu24) don't run on another
           key: playwright-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
 
+      - name: Install Chromium's system packages
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/playwright-deps
+        with:
+          browsers: chromium
+
       - name: Install Chromium for the browser tests
-        run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
+        run: npx playwright install chromium
 
       - name: Format
         if: runner.os == 'Linux'
@@ -233,9 +239,15 @@ jobs:
         run: npx playwright install chromium
 
       # WebKit for the smoke specs: the Linux shell renders with WebKitGTK
+      - name: Install Chromium's and WebKit's system packages
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/playwright-deps
+        with:
+          browsers: chromium webkit
+
       - name: Install Chromium and WebKit
         if: runner.os == 'Linux'
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install chromium webkit
 
       # the published engine serves the built UI and plugin widgets, as in a release
       - name: Build the UI
