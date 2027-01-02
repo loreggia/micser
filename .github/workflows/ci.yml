@@ -186,6 +186,17 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Upload the failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-test-screenshots-${{ runner.os }}
+          path: .vitest/attachments/failure-screenshots
+          # .vitest is a hidden folder
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Check API client is up to date
         run: |
           npm run generate:api -w @micser/web-sdk

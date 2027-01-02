@@ -14,7 +14,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { ReactFlow, ReactFlowProvider } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { ModuleActionsProvider } from "../ModuleActionsProvider";
 import { ModuleNode, type ModuleNodeType } from "../ModuleNode";
@@ -177,7 +177,11 @@ describe("the menu", () => {
     await page.getByRole("menuitem", { name: "Channels" }).click();
     await expect.element(page.getByRole("menuitemradio", { name: "Auto" })).toHaveAttribute("aria-checked", "true");
     await expect.element(page.getByRole("menuitemradio", { name: "Mono" })).toHaveAttribute("aria-disabled", "true");
-    await page.getByRole("menuitemradio", { name: "5.1" }).click();
+    // by keyboard: on a slow runner, a mouse click on the submenu's item can miss it
+    const item = page.getByRole("menuitemradio", { name: "5.1" });
+    (item.element() as HTMLElement).focus();
+    await expect.element(item).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
 
     expect(update).toHaveBeenCalledWith({ ...module, channelCount: 6 });
   });
