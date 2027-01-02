@@ -65,6 +65,10 @@ runs:
         path: ~/.cache/playwright-deps/*.deb
         key: ${{ steps.cache.outputs.cache-primary-key }}
 
+    # with empty package lists apt can't download anything ("--no-download" also rejects local files)
     - name: Install the packages
       shell: bash
-      run: sudo apt-get install -y --no-download --no-install-recommends ~/.cache/playwright-deps/*.deb
+      run: |
+        mkdir -p "$RUNNER_TEMP/apt-lists"
+        sudo apt-get -o Dir::State::lists="$RUNNER_TEMP/apt-lists" install -y --no-install-recommends \
+          ~/.cache/playwright-deps/*.deb
