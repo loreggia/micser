@@ -60,9 +60,11 @@ jobs:
         if: runner.os == 'Windows'
         run: dotnet test --solution Micser.slnx --configuration Release --no-build
 
-      # all test projects but DriverUtility's
+      # all test projects but DriverUtility's; the PipeWire tests fail instead of being skipped if their daemon can't run
       - name: Test
         if: runner.os == 'Linux'
+        env:
+          MICSER_REQUIRE_TEST_PIPEWIRE: 1
         run: |
           dotnet test --project tests/Audio/Micser.Audio.Tests.csproj --configuration Release --no-build
           dotnet test --project tests/Engine/Micser.Engine.Tests.csproj --configuration Release --no-build

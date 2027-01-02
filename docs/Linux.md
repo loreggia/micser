@@ -64,7 +64,7 @@ The graph, the DSP (NAudio's `Dsp` namespace is in the portable `NAudio.Core`), 
 **Testing:**
 
 - `SpaPodTests` and `SpaAudioChannelsTests` run everywhere.
-- `PipeWireBackendTests` run against `PipeWireTestDaemon`: a private `pipewire` and WirePlumber (on a private D-Bus session from `dbus-run-session`) with their own runtime, configuration and state folders and without device monitors, so they only see virtual sinks and sources and never touch the session's audio. They cover listing, playing to a sink and capturing its monitor, surround channel order, hot-plug with faulting streams, the system volume and a daemon restart. They're skipped where `pipewire`, `wireplumber` 0.4 (Lua configuration), `dbus-run-session` or `pw-cli` are missing; CI's Linux `dotnet` job installs them.
+- `PipeWireBackendTests` run against `PipeWireTestDaemon`: a private `pipewire` and WirePlumber (on a private D-Bus session from `dbus-run-session`) with their own runtime, configuration and state folders and without device monitors, so they only see virtual sinks and sources and never touch the session's audio. They cover listing, playing to a sink and capturing its monitor, surround channel order, hot-plug with faulting streams, the system volume and a daemon restart. WirePlumber 0.4 (Lua configuration) and 0.5 (SPA-JSON configuration) both work. They're skipped where `pipewire`, `wireplumber`, `dbus-run-session` or PipeWire's tools (`pw-cli`, `pw-dump`, `pw-metadata`) are missing or the daemon doesn't start; with `MICSER_REQUIRE_TEST_PIPEWIRE=1` they fail instead. CI's Linux `dotnet` job installs the packages and sets the variable.
 - `tools/AudioHarness` targets `net11.0`: `list`, routing and `latency` work on both platforms, `formats` (WASAPI formats) on Windows only.
 
 **Realtime priority** (`RealtimeKit`): `RLIMIT_RTPRIO` is 0 for users outside PipeWire's or JACK's realtime group, so `sched_setscheduler` fails there. The audio thread then asks RTKit (`org.freedesktop.RealtimeKit1` on the system bus, D-Bus through `Tmds.DBus.Protocol`), as PipeWire does for its own threads:
@@ -77,7 +77,6 @@ The graph, the DSP (NAudio's `Dsp` namespace is in the portable `NAudio.Core`), 
 **Open:**
 
 - Resume after sleep: PipeWire suspends and resumes devices itself and the stall watchdog covers streams that stop; logind's `PrepareForSleep` (D-Bus) only if streams turn out to look healthy but be silent, as on Windows.
-- WirePlumber 0.5 (SPA-JSON configuration) for the test daemon, for distributions that ship it.
 - The engine as a PipeWire filter node, driven by the graph clock instead of its own timer: for PipeWire devices that removes the ring buffers, resampling and drift correction and most of the latency, but changes the engine's clocking model.
 
 ## Phase 3: virtual cables (done)

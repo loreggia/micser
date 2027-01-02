@@ -12,7 +12,8 @@ dotnet test --solution Micser.slnx                      # TUnit on Microsoft.Tes
 dotnet test --project tests/Engine/Micser.Engine.Tests.csproj --treenode-filter "/*/*/HealthEndpointTests/*"
 # on Linux the solution builds, and all test projects but DriverUtility's run:
 dotnet test --project tests/Audio/Micser.Audio.Tests.csproj   # likewise tests/Engine/..., tests/Plugins/Main/..., tests/Shell/...
-# the PipeWire backend tests start a private daemon with virtual devices; they need pipewire, wireplumber 0.4 and dbus-run-session
+# the PipeWire backend tests start a private daemon with virtual devices; they need pipewire, wireplumber (0.4 or 0.5) and dbus-run-session;
+# they're skipped without, or fail with MICSER_REQUIRE_TEST_PIPEWIRE=1 (as in CI)
 dotnet test --project tests/Audio/Micser.Audio.Tests.csproj --treenode-filter "/*/*/PipeWireBackendTests/*"
 
 npm run setup                # root; installs all workspaces (running only the allowed install scripts) and installs the pre-commit hook
