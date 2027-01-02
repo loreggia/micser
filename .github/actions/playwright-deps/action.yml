@@ -30,7 +30,9 @@ runs:
         key: ${{ steps.key.outputs.key }}
 
     # Playwright runs "apt-get update" and "apt-get install"; the apt configuration makes it only download, so stopping it
-    # is safe. A slow connection stays slow, so the first attempts are cut off; the next one keeps the finished files.
+    # is safe. The cloud provider's mirror is sometimes very slow, and apt only switches mirrors on errors
+    # (actions/runner-images#14823). So the first attempts are cut off, and the next ones use archive.ubuntu.com and keep
+    # the finished files.
     # It runs as root because "timeout" couldn't stop the sudo that Playwright would start.
     - name: Download the packages
       if: steps.cache.outputs.cache-hit != 'true'
@@ -54,6 +56,7 @@ runs:
         for attempt in 1 2; do
           if download timeout --kill-after=10 120; then exit 0; fi
           echo "::warning::Attempt $attempt to download the packages failed or took longer than 2 minutes"
+          sudo sed -i -E '/(azure|ec2)\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
         done
         download
 
