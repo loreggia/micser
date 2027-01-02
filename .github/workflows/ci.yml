@@ -51,7 +51,10 @@ jobs:
       # the PipeWire backend tests start their own daemon with virtual devices (PipeWireTestDaemon)
       - name: Install PipeWire
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pipewire pipewire-bin wireplumber dbus
+        run: |
+          install="apt-get install -y --no-install-recommends pipewire pipewire-bin wireplumber dbus"
+          bash scripts/apt-download.sh /var/cache/apt/archives sh -c "apt-get update && $install"
+          sudo $install
 
       - name: Test
         if: runner.os == 'Windows'
