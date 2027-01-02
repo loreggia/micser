@@ -342,8 +342,12 @@ async function withServers(browser: Browser, use: (servers: Servers) => Promise<
       await page.goto(web.url);
       try {
         await expect(page.getByText("Connected", { exact: true })).toBeVisible({ timeout: 60_000 });
+        // the graph shows once the plugins' widgets have loaded, which the first load compiles too
+        await expect(page.locator(".react-flow__pane")).toBeVisible({ timeout: 60_000 });
       } catch (error) {
-        throw new Error(`The UI didn't connect to the engine.\n${problems.join("\n")}`, { cause: error });
+        throw new Error(`The UI didn't connect to the engine and show the graph.\n${problems.join("\n")}`, {
+          cause: error,
+        });
       }
 
       await page.close();
