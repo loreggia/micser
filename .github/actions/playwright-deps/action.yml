@@ -1,0 +1,56 @@
+name: Install Playwright's system packages
+description: >-
+  Installs the Linux packages that Playwright's browsers need, like "playwright install-deps", but from cached .deb
+  files: the Ubuntu mirror is sometimes very slow (over 10 minutes for 140 MB). Needs the npm packages.
+
+inputs:
+  browsers:
+    description: The browsers, separated by spaces
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The files only fit the packages already on the image, so the key has the image's exact version. A new image (about
+    # weekly) also brings the current package versions.
+    - name: Get the cache key
+      id: key
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        version=$(node -p "require('playwright-core/package.json').version")
+        echo "key=playwright-deps-$ImageOS-$ImageVersion-$version-${BROWSERS// /-}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the packages
+      id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/playwright-deps/*.deb
+        key: ${{ steps.key.outputs.key }}
+
+    - name: Download the packages
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        mkdir -p ~/.cache/playwright-deps
+        bash scripts/apt-download.sh ~/.cache/playwright-deps \
+          "$(command -v node)" node_modules/playwright-core/cli.js install-deps $BROWSERS
+
+    # before the tests, so a failed test doesn't lose them
+    - name: Save the packages
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/playwright-deps/*.deb
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+
+    # with empty package lists apt can't download anything ("--no-download" also rejects local files)
+    - name: Install the packages
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/apt-lists"
+        sudo apt-get -o Dir::State::lists="$RUNNER_TEMP/apt-lists" install -y --no-install-recommends \
+          ~/.cache/playwright-deps/*.deb
